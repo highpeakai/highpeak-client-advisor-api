@@ -5,7 +5,7 @@ info:
     Long-term care (LTC), longevity and healthcare cost estimates from HighPeak's models.
 
     ## Getting started
-    Your base URL, API key and account are provided during onboarding. All endpoints are `POST` requests with a JSON body.
+    Your base URL, Client ID and API key are provided during onboarding. All endpoints are `POST` requests with a JSON body.
 
     ## Authentication
     Every request needs **both** headers:
@@ -52,7 +52,8 @@ tags:
 
 security:
   - api_key: []
-    bearer_token: []
+    oauth2:
+      - highpeak-api/query
 
 paths:
   /queries/ltc/probability:
@@ -561,12 +562,32 @@ components:
       type: apiKey
       in: header
       name: X-API-Key
-      description: API key provided during onboarding.
-    bearer_token:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: "Access token for your HighPeak account with API access. Sent as `Authorization: Bearer <token>`."
+      description: >
+        Enterprise API key available in your HighPeak
+        Developer Dashboard.
+
+    oauth2:
+      type: oauth2
+      description: |
+        Machine-to-machine (M2M) authentication using the
+        OAuth 2.0 client credentials grant.
+
+        Use your assigned client ID and client secret to
+        obtain an access token.
+
+        Access tokens expire after 15 minutes (900 seconds).
+        Obtain a new access token before expiration.
+
+        Send the access token in the Authorization header
+        as `Bearer <token>`.
+
+        Both a valid access token and the corresponding
+        enterprise API key are required for all model queries.
+      flows:
+        clientCredentials:
+          tokenUrl: https://highpeak-prod.auth.us-east-1.amazoncognito.com/oauth2/token
+          scopes:
+            highpeak-api/query: Execute HighPeak model queries.
 
   responses:
     Unauthorized:
